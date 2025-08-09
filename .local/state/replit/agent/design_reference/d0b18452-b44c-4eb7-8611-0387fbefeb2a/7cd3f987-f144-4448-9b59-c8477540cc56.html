@@ -1,0 +1,632 @@
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCI - Sistema de Contagem de Impressão</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1976D2',
+                        secondary: '#424242',
+                        accent: '#FF9800',
+                        success: '#4CAF50',
+                        warning: '#FFC107',
+                        error: '#F44336',
+                        surface: '#FFFFFF',
+                        background: '#F5F5F5'
+                    },
+                    fontFamily: {
+                        'roboto': ['Roboto', 'sans-serif'],
+                        'roboto-mono': ['Roboto Mono', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-background font-roboto text-gray-900">
+
+    <!-- @COMPONENT: AppLayout -->
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- @COMPONENT: Sidebar -->
+        <aside class="w-64 bg-surface shadow-lg border-r border-gray-200 flex flex-col">
+            <!-- Logo Header -->
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-print text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-gray-900">SCI</h1>
+                        <p class="text-xs text-gray-500">Sistema de Contagem</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="flex-1 p-4">
+                <ul class="space-y-2">
+                    <li>
+                        <a href="#dashboard" class="flex items-center space-x-3 px-3 py-2 rounded-lg bg-primary text-white" data-mock="true">
+                            <i class="fas fa-chart-line w-5 h-5"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#printers" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors" data-mock="true">
+                            <i class="fas fa-print w-5 h-5"></i>
+                            <span>Impressoras</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#reports" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors" data-mock="true">
+                            <i class="fas fa-file-chart-pie w-5 h-5"></i>
+                            <span>Relatórios</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#monitoring" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors" data-mock="true">
+                            <i class="fas fa-monitor-heart-rate w-5 h-5"></i>
+                            <span>Monitoramento</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#settings" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors" data-mock="true">
+                            <i class="fas fa-cog w-5 h-5"></i>
+                            <span>Configurações</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- User Profile -->
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-gray-600 text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-gray-900" data-mock="true">Admin User</p>
+                        <p class="text-xs text-gray-500" data-mock="true">Administrador</p>
+                    </div>
+                    <button class="text-gray-400 hover:text-gray-600" data-mock="true">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: MainContent -->
+        <main class="flex-1 overflow-auto">
+            
+            <!-- @COMPONENT: TopBar -->
+            <header class="bg-surface shadow-sm border-b border-gray-200 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">Dashboard</h2>
+                        <p class="text-sm text-gray-500">Visão geral do sistema de impressão</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <!-- Real-time Status -->
+                        <div class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-success rounded-full animate-pulse"></div>
+                            <span class="text-sm text-gray-600">Sistema Online</span>
+                        </div>
+                        
+                        <!-- Last Update -->
+                        <div class="text-sm text-gray-500">
+                            <span>Última atualização: </span>
+                            <span class="font-medium" data-bind="lastUpdate">15:23:45</span>
+                        </div>
+
+                        <!-- Refresh Button -->
+                        <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2" data-event="click:refreshData">
+                            <i class="fas fa-sync-alt"></i>
+                            <span>Atualizar</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            <!-- @END_COMPONENT: TopBar -->
+
+            <!-- @COMPONENT: DashboardContent -->
+            <div class="p-6 space-y-6">
+                
+                <!-- @COMPONENT: StatsCards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    
+                    <!-- Total Printers Card -->
+                    <div class="bg-surface rounded-xl shadow-sm border border-gray-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Total de Impressoras</p>
+                                <p class="text-3xl font-bold text-gray-900" data-bind="totalPrinters">142</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="text-sm text-success flex items-center">
+                                        <i class="fas fa-arrow-up text-xs mr-1"></i>
+                                        <span data-bind="printersGrowth">+12%</span>
+                                    </span>
+                                    <span class="text-xs text-gray-500 ml-2">este mês</span>
+                                </div>
+                            </div>
+                            <div class="w-12 h-12 bg-primary bg-opacity-10 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-print text-primary text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Printers Card -->
+                    <div class="bg-surface rounded-xl shadow-sm border border-gray-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Impressoras Ativas</p>
+                                <p class="text-3xl font-bold text-gray-900" data-bind="activePrinters">138</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="text-sm text-success flex items-center">
+                                        <i class="fas fa-check-circle text-xs mr-1"></i>
+                                        <span data-bind="activePercentage">97.2%</span>
+                                    </span>
+                                    <span class="text-xs text-gray-500 ml-2">online</span>
+                                </div>
+                            </div>
+                            <div class="w-12 h-12 bg-success bg-opacity-10 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-check-circle text-success text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Pages Card -->
+                    <div class="bg-surface rounded-xl shadow-sm border border-gray-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Páginas (Mês)</p>
+                                <p class="text-3xl font-bold text-gray-900" data-bind="monthlyPages">89,542</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="text-sm text-warning flex items-center">
+                                        <i class="fas fa-arrow-down text-xs mr-1"></i>
+                                        <span data-bind="pagesGrowth">-5.2%</span>
+                                    </span>
+                                    <span class="text-xs text-gray-500 ml-2">vs mês anterior</span>
+                                </div>
+                            </div>
+                            <div class="w-12 h-12 bg-warning bg-opacity-10 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-file-alt text-warning text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alerts Card -->
+                    <div class="bg-surface rounded-xl shadow-sm border border-gray-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Alertas Ativos</p>
+                                <p class="text-3xl font-bold text-gray-900" data-bind="activeAlerts">4</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="text-sm text-error flex items-center">
+                                        <i class="fas fa-exclamation-triangle text-xs mr-1"></i>
+                                        <span data-bind="criticalAlerts">2 críticos</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="w-12 h-12 bg-error bg-opacity-10 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-exclamation-triangle text-error text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: StatsCards -->
+
+                <!-- @COMPONENT: ChartsRow -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- Usage Chart -->
+                    <div class="bg-surface rounded-xl shadow-sm border border-gray-200 p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Uso de Impressão (30 dias)</h3>
+                            <select class="text-sm border border-gray-200 rounded-lg px-3 py-1" data-mock="true">
+                                <option>Últimos 30 dias</option>
+                                <option>Últimos 7 dias</option>
+                                <option>Este mês</option>
+                            </select>
+                        </div>
+                        <div class="h-80">
+                            <canvas id="usageChart" data-implementation="Chart.js line chart showing daily usage"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Printer Status Chart -->
+                    <div class="bg-surface rounded-xl shadow-sm border border-gray-200 p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Status das Impressoras</h3>
+                            <div class="flex space-x-2">
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-3 h-3 bg-success rounded-full"></div>
+                                    <span class="text-xs text-gray-600">Online</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-3 h-3 bg-warning rounded-full"></div>
+                                    <span class="text-xs text-gray-600">Aviso</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-3 h-3 bg-error rounded-full"></div>
+                                    <span class="text-xs text-gray-600">Offline</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="h-80">
+                            <canvas id="statusChart" data-implementation="Chart.js doughnut chart showing printer status distribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: ChartsRow -->
+
+                <!-- @COMPONENT: TablesRow -->
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                    
+                    <!-- Recent Alerts Table -->
+                    <div class="bg-surface rounded-xl shadow-sm border border-gray-200 p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Alertas Recentes</h3>
+                            <a href="#alerts" class="text-sm text-primary hover:underline" data-mock="true">Ver todos</a>
+                        </div>
+                        <div class="space-y-4">
+                            <!-- @MAP: recentAlerts.map(alert => ( -->
+                            <div class="flex items-start space-x-3 p-3 bg-error bg-opacity-5 rounded-lg border-l-4 border-error" data-mock="true">
+                                <i class="fas fa-exclamation-triangle text-error mt-1"></i>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-gray-900" data-bind="alert.title">Impressora HP-LAJ-001 offline</p>
+                                    <p class="text-xs text-gray-500" data-bind="alert.time">há 15 minutos</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-3 p-3 bg-warning bg-opacity-5 rounded-lg border-l-4 border-warning" data-mock="true">
+                                <i class="fas fa-exclamation-circle text-warning mt-1"></i>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-gray-900" data-bind="alert.title">Toner baixo - Canon-IX-205</p>
+                                    <p class="text-xs text-gray-500" data-bind="alert.time">há 1 hora</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-3 p-3 bg-error bg-opacity-5 rounded-lg border-l-4 border-error" data-mock="true">
+                                <i class="fas fa-times-circle text-error mt-1"></i>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-gray-900" data-bind="alert.title">Falha de comunicação SNMP</p>
+                                    <p class="text-xs text-gray-500" data-bind="alert.time">há 2 horas</p>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+
+                    <!-- Top Printers Table -->
+                    <div class="xl:col-span-2 bg-surface rounded-xl shadow-sm border border-gray-200 p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Impressoras Mais Utilizadas</h3>
+                            <div class="flex space-x-2">
+                                <select class="text-sm border border-gray-200 rounded-lg px-3 py-1" data-mock="true">
+                                    <option>Esta semana</option>
+                                    <option>Este mês</option>
+                                    <option>Últimos 30 dias</option>
+                                </select>
+                                <button class="px-3 py-1 text-sm bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors" data-event="click:exportTopPrinters">
+                                    <i class="fas fa-download mr-1"></i>
+                                    Exportar
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-gray-200">
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Impressora</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Localização</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Páginas</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Status</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Última Coleta</th>
+                                        <th class="text-right py-3 px-4 font-medium text-gray-700">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100">
+                                    <!-- @MAP: topPrinters.map(printer => ( -->
+                                    <tr class="hover:bg-gray-50 transition-colors" data-mock="true">
+                                        <td class="py-3 px-4">
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-8 h-8 bg-primary bg-opacity-10 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-print text-primary text-sm"></i>
+                                                </div>
+                                                <div>
+                                                    <p class="font-medium text-gray-900" data-bind="printer.name">HP LaserJet Pro M404dn</p>
+                                                    <p class="text-xs text-gray-500" data-bind="printer.model">Modelo: M404dn</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-sm text-gray-900" data-bind="printer.location">Sala 201 - TI</span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-sm font-medium text-gray-900 font-roboto-mono" data-bind="printer.pages">15,248</span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-success bg-opacity-10 text-success" data-bind="printer.status">
+                                                <div class="w-1.5 h-1.5 bg-success rounded-full mr-1"></div>
+                                                Online
+                                            </span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-sm text-gray-600" data-bind="printer.lastCollection">há 5 min</span>
+                                        </td>
+                                        <td class="py-3 px-4 text-right">
+                                            <button class="text-gray-400 hover:text-gray-600" data-event="click:viewPrinterDetails" data-mock="true">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="hover:bg-gray-50 transition-colors" data-mock="true">
+                                        <td class="py-3 px-4">
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-8 h-8 bg-primary bg-opacity-10 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-print text-primary text-sm"></i>
+                                                </div>
+                                                <div>
+                                                    <p class="font-medium text-gray-900" data-bind="printer.name">Canon imageRUNNER</p>
+                                                    <p class="text-xs text-gray-500" data-bind="printer.model">Modelo: iR2625i</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-sm text-gray-900" data-bind="printer.location">Recepção - 1º Andar</span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-sm font-medium text-gray-900 font-roboto-mono" data-bind="printer.pages">12,389</span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-warning bg-opacity-10 text-warning" data-bind="printer.status">
+                                                <div class="w-1.5 h-1.5 bg-warning rounded-full mr-1"></div>
+                                                Atenção
+                                            </span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-sm text-gray-600" data-bind="printer.lastCollection">há 12 min</span>
+                                        </td>
+                                        <td class="py-3 px-4 text-right">
+                                            <button class="text-gray-400 hover:text-gray-600" data-event="click:viewPrinterDetails" data-mock="true">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="hover:bg-gray-50 transition-colors" data-mock="true">
+                                        <td class="py-3 px-4">
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-8 h-8 bg-primary bg-opacity-10 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-print text-primary text-sm"></i>
+                                                </div>
+                                                <div>
+                                                    <p class="font-medium text-gray-900" data-bind="printer.name">Brother MFC-L8905CDW</p>
+                                                    <p class="text-xs text-gray-500" data-bind="printer.model">Modelo: MFC-L8905CDW</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-sm text-gray-900" data-bind="printer.location">Departamento Jurídico</span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-sm font-medium text-gray-900 font-roboto-mono" data-bind="printer.pages">9,756</span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-success bg-opacity-10 text-success" data-bind="printer.status">
+                                                <div class="w-1.5 h-1.5 bg-success rounded-full mr-1"></div>
+                                                Online
+                                            </span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-sm text-gray-600" data-bind="printer.lastCollection">há 3 min</span>
+                                        </td>
+                                        <td class="py-3 px-4 text-right">
+                                            <button class="text-gray-400 hover:text-gray-600" data-event="click:viewPrinterDetails" data-mock="true">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="hover:bg-gray-50 transition-colors" data-mock="true">
+                                        <td class="py-3 px-4">
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-8 h-8 bg-primary bg-opacity-10 rounded-lg flex items-center justify-center">
+                                                    <i class="fas fa-print text-primary text-sm"></i>
+                                                </div>
+                                                <div>
+                                                    <p class="font-medium text-gray-900" data-bind="printer.name">Xerox WorkCentre 3335</p>
+                                                    <p class="text-xs text-gray-500" data-bind="printer.model">Modelo: WorkCentre 3335</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-sm text-gray-900" data-bind="printer.location">Sala 105 - Administração</span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-sm font-medium text-gray-900 font-roboto-mono" data-bind="printer.pages">8,432</span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-error bg-opacity-10 text-error" data-bind="printer.status">
+                                                <div class="w-1.5 h-1.5 bg-error rounded-full mr-1"></div>
+                                                Offline
+                                            </span>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <span class="text-sm text-gray-600" data-bind="printer.lastCollection">há 2 horas</span>
+                                        </td>
+                                        <td class="py-3 px-4 text-right">
+                                            <button class="text-gray-400 hover:text-gray-600" data-event="click:viewPrinterDetails" data-mock="true">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <!-- @END_MAP )) -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: TablesRow -->
+
+                <!-- @COMPONENT: QuickActions -->
+                <div class="bg-surface rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6">Ações Rápidas</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        
+                        <button class="flex items-center space-x-3 p-4 border border-gray-200 rounded-xl hover:border-primary hover:bg-primary hover:bg-opacity-5 transition-all" data-event="click:generateReport" data-mock="true">
+                            <div class="w-10 h-10 bg-primary bg-opacity-10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-chart-bar text-primary"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-medium text-gray-900">Gerar Relatório</p>
+                                <p class="text-sm text-gray-500">Exportar dados de impressão</p>
+                            </div>
+                        </button>
+
+                        <button class="flex items-center space-x-3 p-4 border border-gray-200 rounded-xl hover:border-primary hover:bg-primary hover:bg-opacity-5 transition-all" data-event="click:addPrinter" data-mock="true">
+                            <div class="w-10 h-10 bg-success bg-opacity-10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-plus text-success"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-medium text-gray-900">Adicionar Impressora</p>
+                                <p class="text-sm text-gray-500">Registrar nova impressora</p>
+                            </div>
+                        </button>
+
+                        <button class="flex items-center space-x-3 p-4 border border-gray-200 rounded-xl hover:border-primary hover:bg-primary hover:bg-opacity-5 transition-all" data-event="click:configureAlerts" data-mock="true">
+                            <div class="w-10 h-10 bg-warning bg-opacity-10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-bell text-warning"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-medium text-gray-900">Configurar Alertas</p>
+                                <p class="text-sm text-gray-500">Definir notificações</p>
+                            </div>
+                        </button>
+
+                        <button class="flex items-center space-x-3 p-4 border border-gray-200 rounded-xl hover:border-primary hover:bg-primary hover:bg-opacity-5 transition-all" data-event="click:systemSettings" data-mock="true">
+                            <div class="w-10 h-10 bg-secondary bg-opacity-10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-cog text-secondary"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-medium text-gray-900">Configurações</p>
+                                <p class="text-sm text-gray-500">Ajustes do sistema</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: QuickActions -->
+
+            </div>
+            <!-- @END_COMPONENT: DashboardContent -->
+
+        </main>
+        <!-- @END_COMPONENT: MainContent -->
+
+    </div>
+    <!-- @END_COMPONENT: AppLayout -->
+
+    <script>
+        (function() {
+            // Initialize charts
+            function initCharts() {
+                // Usage Chart
+                const usageCtx = document.getElementById('usageChart');
+                if (usageCtx) {
+                    new Chart(usageCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['1', '5', '10', '15', '20', '25', '30'],
+                            datasets: [{
+                                label: 'Páginas Impressas',
+                                data: [1200, 1900, 3000, 2500, 2200, 3000, 2800],
+                                borderColor: '#1976D2',
+                                backgroundColor: 'rgba(25, 118, 210, 0.1)',
+                                borderWidth: 2,
+                                fill: true,
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    grid: {
+                                        color: 'rgba(0, 0, 0, 0.1)'
+                                    }
+                                },
+                                x: {
+                                    grid: {
+                                        display: false
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Status Chart
+                const statusCtx = document.getElementById('statusChart');
+                if (statusCtx) {
+                    new Chart(statusCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Online', 'Aviso', 'Offline'],
+                            datasets: [{
+                                data: [138, 2, 2],
+                                backgroundColor: ['#4CAF50', '#FFC107', '#F44336'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: {
+                                        padding: 20,
+                                        usePointStyle: true
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            // Initialize when DOM is loaded
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initCharts);
+            } else {
+                initCharts();
+            }
+
+            // TODO: Implement real-time data updates
+            // TODO: Add printer SNMP communication
+            // TODO: Implement export functionality
+            // TODO: Add filtering and search capabilities
+            // TODO: Implement alert management system
+        })();
+    </script>
+
+</body>
+</html>

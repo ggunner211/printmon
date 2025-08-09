@@ -1,0 +1,559 @@
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCI - Sistema de Contagem de Impressão</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1565C0',
+                        secondary: '#37474F',
+                        accent: '#FF6F00',
+                        success: '#2E7D32',
+                        warning: '#F57C00',
+                        error: '#D32F2F',
+                        surface: '#FAFAFA',
+                        'gray-50': '#FAFAFA',
+                        'gray-100': '#F5F5F5',
+                        'gray-200': '#EEEEEE',
+                        'gray-300': '#E0E0E0',
+                        'gray-600': '#757575',
+                        'gray-700': '#616161',
+                        'gray-800': '#424242',
+                        'gray-900': '#212121'
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'soft': '0 2px 8px 0 rgba(0, 0, 0, 0.12)',
+                        'card': '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- @COMPONENT: AppLayout -->
+    <div class="min-h-screen flex">
+        <!-- @COMPONENT: Sidebar -->
+        <aside class="w-64 bg-white shadow-soft border-r border-gray-200 fixed h-full overflow-y-auto">
+            <div class="p-6 border-b border-gray-200">
+                <!-- Company branding inspired by fruivita/sci -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-print text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">SCI</h1>
+                        <p class="text-sm text-gray-600">Sistema de Contagem</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="p-4 space-y-2">
+                <!-- @STATE: activeMenu:string = 'dashboard' -->
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 text-primary bg-blue-50 rounded-lg border border-blue-100" data-event="click:setActiveMenu('dashboard')">
+                    <i class="fas fa-chart-pie w-5"></i>
+                    <span class="font-medium">Dashboard Executivo</span>
+                </a>
+                
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors" data-event="click:setActiveMenu('clients')">
+                    <i class="fas fa-building w-5"></i>
+                    <span>Empresas Clientes</span>
+                </a>
+                
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors" data-event="click:setActiveMenu('agents')">
+                    <i class="fas fa-desktop w-5"></i>
+                    <span>Agentes Locais</span>
+                </a>
+                
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors" data-event="click:setActiveMenu('printers')">
+                    <i class="fas fa-print w-5"></i>
+                    <span>Impressoras</span>
+                </a>
+                
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors" data-event="click:setActiveMenu('reports')">
+                    <i class="fas fa-chart-bar w-5"></i>
+                    <span>Relatórios</span>
+                </a>
+                
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors" data-event="click:setActiveMenu('settings')">
+                    <i class="fas fa-cog w-5"></i>
+                    <span>Configurações</span>
+                </a>
+
+                <div class="pt-4 border-t border-gray-200">
+                    <a href="#" class="flex items-center space-x-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors" data-event="click:setActiveMenu('api')">
+                        <i class="fas fa-code w-5"></i>
+                        <span>API & Integrações</span>
+                    </a>
+                    
+                    <a href="#" class="flex items-center space-x-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors" data-event="click:setActiveMenu('support')">
+                        <i class="fas fa-life-ring w-5"></i>
+                        <span>Suporte Técnico</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: MainContent -->
+        <main class="flex-1 ml-64">
+            <!-- @COMPONENT: TopBar -->
+            <header class="bg-white shadow-sm border-b border-gray-200 h-16 flex items-center justify-between px-6">
+                <div class="flex items-center space-x-4">
+                    <h2 class="text-2xl font-bold text-gray-900">Dashboard Executivo</h2>
+                    <!-- Status indicator for system health -->
+                    <div class="flex items-center space-x-2">
+                        <div class="w-3 h-3 bg-success rounded-full"></div>
+                        <span class="text-sm text-gray-600">Sistema Online</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Alerts dropdown -->
+                    <div class="relative">
+                        <button class="relative p-2 text-gray-600 hover:text-gray-900 transition-colors" data-event="click:toggleAlerts">
+                            <i class="fas fa-bell text-lg"></i>
+                            <span class="absolute -top-1 -right-1 w-5 h-5 bg-accent text-white text-xs rounded-full flex items-center justify-center" data-bind="alertCount">3</span>
+                        </button>
+                    </div>
+                    
+                    <!-- User menu -->
+                    <div class="flex items-center space-x-3">
+                        <div class="text-right">
+                            <p class="text-sm font-medium text-gray-900" data-bind="user.name">Admin Sistema</p>
+                            <p class="text-xs text-gray-600" data-bind="user.role">Administrador</p>
+                        </div>
+                        <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+                            <span class="text-white font-medium" data-bind="user.initials">AS</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <!-- @END_COMPONENT: TopBar -->
+
+            <!-- @COMPONENT: DashboardContent -->
+            <div class="p-6 space-y-6">
+                <!-- @COMPONENT: StatsGrid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Total Clients Card -->
+                    <div class="bg-white rounded-lg shadow-card p-6 border border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Total de Clientes</p>
+                                <p class="text-3xl font-bold text-gray-900" data-bind="stats.totalClients">127</p>
+                                <p class="text-sm text-success">+5% este mês</p>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-building text-primary text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Agents Card -->
+                    <div class="bg-white rounded-lg shadow-card p-6 border border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Agentes Ativos</p>
+                                <p class="text-3xl font-bold text-gray-900" data-bind="stats.activeAgents">1,847</p>
+                                <p class="text-sm text-success">+12% este mês</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-desktop text-success text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Total Printers Card -->
+                    <div class="bg-white rounded-lg shadow-card p-6 border border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Impressoras Monitoradas</p>
+                                <p class="text-3xl font-bold text-gray-900" data-bind="stats.totalPrinters">8,432</p>
+                                <p class="text-sm text-warning">3 offline</p>
+                            </div>
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-print text-accent text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Print Volume Card -->
+                    <div class="bg-white rounded-lg shadow-card p-6 border border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Volume Mensal</p>
+                                <p class="text-3xl font-bold text-gray-900" data-bind="stats.monthlyVolume">2.1M</p>
+                                <p class="text-sm text-success">+8% este mês</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-chart-line text-purple-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: StatsGrid -->
+
+                <!-- @COMPONENT: ChartsSection -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Volume Chart -->
+                    <div class="bg-white rounded-lg shadow-card p-6 border border-gray-200">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Volume de Impressão (30 dias)</h3>
+                            <button class="text-sm text-primary hover:text-blue-700 font-medium" data-event="click:exportChart">
+                                <i class="fas fa-download mr-2"></i>Exportar
+                            </button>
+                        </div>
+                        <!-- @FUNCTIONALITY: This chart should display print volume data using Chart.js or similar -->
+                        <div class="h-64 bg-gray-100 rounded-lg flex items-center justify-center">
+                            <div class="text-center">
+                                <i class="fas fa-chart-area text-gray-400 text-4xl mb-2"></i>
+                                <p class="text-gray-600">Gráfico de Volume de Impressão</p>
+                                <p class="text-sm text-gray-500">Dados dos últimos 30 dias</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top Clients Chart -->
+                    <div class="bg-white rounded-lg shadow-card p-6 border border-gray-200">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Top 10 Clientes por Volume</h3>
+                            <select class="text-sm border border-gray-300 rounded-md px-3 py-1" data-event="change:updateTopClientsFilter">
+                                <option value="30d">Últimos 30 dias</option>
+                                <option value="7d">Últimos 7 dias</option>
+                                <option value="90d">Últimos 90 dias</option>
+                            </select>
+                        </div>
+                        <!-- @FUNCTIONALITY: This should display top clients data -->
+                        <div class="space-y-4">
+                            <!-- @MAP: topClients.map(client => ( -->
+                            <div class="flex items-center justify-between" data-mock="true">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                        <span class="text-primary font-medium text-sm">1</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-900">Empresa Tech Solutions</p>
+                                        <p class="text-sm text-gray-600">847 impressoras</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-semibold text-gray-900">142K</p>
+                                    <p class="text-sm text-gray-600">páginas</p>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+
+                            <div class="flex items-center justify-between" data-mock="true">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                        <span class="text-primary font-medium text-sm">2</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-900">Corporação Industrial ABC</p>
+                                        <p class="text-sm text-gray-600">523 impressoras</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-semibold text-gray-900">98K</p>
+                                    <p class="text-sm text-gray-600">páginas</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between" data-mock="true">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                        <span class="text-primary font-medium text-sm">3</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-900">Serviços Financeiros XYZ</p>
+                                        <p class="text-sm text-gray-600">312 impressoras</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-semibold text-gray-900">87K</p>
+                                    <p class="text-sm text-gray-600">páginas</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: ChartsSection -->
+
+                <!-- @COMPONENT: AlertsAndClientsSection -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- System Alerts -->
+                    <div class="bg-white rounded-lg shadow-card p-6 border border-gray-200">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Alertas do Sistema</h3>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800" data-bind="alertsCount">3 críticos</span>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- @MAP: systemAlerts.map(alert => ( -->
+                            <div class="flex items-start space-x-3 p-3 bg-red-50 border border-red-200 rounded-lg" data-mock="true">
+                                <i class="fas fa-exclamation-triangle text-error mt-0.5"></i>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-gray-900">Agente Offline</p>
+                                    <p class="text-sm text-gray-600">Cliente: Tech Solutions - Sede</p>
+                                    <p class="text-xs text-gray-500">Há 2 horas</p>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+
+                            <div class="flex items-start space-x-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg" data-mock="true">
+                                <i class="fas fa-exclamation-circle text-warning mt-0.5"></i>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-gray-900">Falha de Comunicação SNMP</p>
+                                    <p class="text-sm text-gray-600">15 impressoras sem resposta</p>
+                                    <p class="text-xs text-gray-500">Há 45 minutos</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg" data-mock="true">
+                                <i class="fas fa-clock text-warning mt-0.5"></i>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-gray-900">Licença Expirando</p>
+                                    <p class="text-sm text-gray-600">Cliente: ABC Corp - 7 dias</p>
+                                    <p class="text-xs text-gray-500">Renovação necessária</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="mt-4 w-full text-center text-sm text-primary hover:text-blue-700 font-medium" data-event="click:viewAllAlerts">
+                            Ver todos os alertas
+                        </button>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="lg:col-span-2 bg-white rounded-lg shadow-card p-6 border border-gray-200">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Atividade Recente</h3>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-1 text-sm bg-primary text-white rounded-md hover:bg-blue-700 transition-colors" data-event="click:refreshActivity">
+                                    <i class="fas fa-sync-alt mr-1"></i>Atualizar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b border-gray-200">
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Cliente</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Atividade</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Status</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Timestamp</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    <!-- @MAP: recentActivity.map(activity => ( -->
+                                    <tr class="hover:bg-gray-50" data-mock="true">
+                                        <td class="py-3 px-4">
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                                    <i class="fas fa-building text-primary text-sm"></i>
+                                                </div>
+                                                <span class="font-medium text-gray-900">Tech Solutions</span>
+                                            </div>
+                                        </td>
+                                        <td class="py-3 px-4 text-gray-700">Novo agente instalado</td>
+                                        <td class="py-3 px-4">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                Sucesso
+                                            </span>
+                                        </td>
+                                        <td class="py-3 px-4 text-gray-600 text-sm">há 5 minutos</td>
+                                        <td class="py-3 px-4">
+                                            <button class="text-primary hover:text-blue-700 text-sm" data-event="click:viewDetails">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <!-- @END_MAP )) -->
+
+                                    <tr class="hover:bg-gray-50" data-mock="true">
+                                        <td class="py-3 px-4">
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+                                                    <i class="fas fa-building text-red-600 text-sm"></i>
+                                                </div>
+                                                <span class="font-medium text-gray-900">ABC Corp</span>
+                                            </div>
+                                        </td>
+                                        <td class="py-3 px-4 text-gray-700">Agente desconectado</td>
+                                        <td class="py-3 px-4">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                                Erro
+                                            </span>
+                                        </td>
+                                        <td class="py-3 px-4 text-gray-600 text-sm">há 12 minutos</td>
+                                        <td class="py-3 px-4">
+                                            <button class="text-primary hover:text-blue-700 text-sm" data-event="click:viewDetails">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="hover:bg-gray-50" data-mock="true">
+                                        <td class="py-3 px-4">
+                                            <div class="flex items-center space-x-3">
+                                                <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                                                    <i class="fas fa-building text-success text-sm"></i>
+                                                </div>
+                                                <span class="font-medium text-gray-900">XYZ Serviços</span>
+                                            </div>
+                                        </td>
+                                        <td class="py-3 px-4 text-gray-700">Relatório mensal gerado</td>
+                                        <td class="py-3 px-4">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                Concluído
+                                            </span>
+                                        </td>
+                                        <td class="py-3 px-4 text-gray-600 text-sm">há 1 hora</td>
+                                        <td class="py-3 px-4">
+                                            <button class="text-primary hover:text-blue-700 text-sm" data-event="click:downloadReport">
+                                                <i class="fas fa-download"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: AlertsAndClientsSection -->
+
+                <!-- @COMPONENT: QuickActions -->
+                <div class="bg-white rounded-lg shadow-card p-6 border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-6">Ações Rápidas</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <button class="flex items-center space-x-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors" data-event="click:addNewClient">
+                            <div class="w-10 h-10 bg-primary text-white rounded-lg flex items-center justify-center">
+                                <i class="fas fa-plus"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-medium text-gray-900">Adicionar Cliente</p>
+                                <p class="text-sm text-gray-600">Nova empresa</p>
+                            </div>
+                        </button>
+
+                        <button class="flex items-center space-x-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors" data-event="click:generateReports">
+                            <div class="w-10 h-10 bg-success text-white rounded-lg flex items-center justify-center">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-medium text-gray-900">Gerar Relatórios</p>
+                                <p class="text-sm text-gray-600">Consolidados</p>
+                            </div>
+                        </button>
+
+                        <button class="flex items-center space-x-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors" data-event="click:downloadAgent">
+                            <div class="w-10 h-10 bg-accent text-white rounded-lg flex items-center justify-center">
+                                <i class="fas fa-download"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-medium text-gray-900">Download Agente</p>
+                                <p class="text-sm text-gray-600">Instalador</p>
+                            </div>
+                        </button>
+
+                        <button class="flex items-center space-x-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors" data-event="click:viewDocumentation">
+                            <div class="w-10 h-10 bg-purple-600 text-white rounded-lg flex items-center justify-center">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-medium text-gray-900">Documentação</p>
+                                <p class="text-sm text-gray-600">API & Guias</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: QuickActions -->
+            </div>
+            <!-- @END_COMPONENT: DashboardContent -->
+        </main>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+    <!-- @END_COMPONENT: AppLayout -->
+
+    <!-- @COMPONENT: AlertModal -->
+    <!-- @STATE: showAlertModal:boolean = false -->
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden" id="alertModal" data-implementation="Show/hide based on showAlertModal state">
+        <div class="bg-white rounded-lg shadow-soft max-w-md w-full mx-4">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Alertas do Sistema</h3>
+                    <button class="text-gray-400 hover:text-gray-600" data-event="click:closeAlertModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="space-y-3 max-h-96 overflow-y-auto">
+                    <!-- @MAP: allAlerts.map(alert => ( -->
+                    <div class="p-3 border border-gray-200 rounded-lg" data-mock="true">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-exclamation-triangle text-error mt-1"></i>
+                            <div class="flex-1">
+                                <p class="font-medium text-gray-900">Agente Offline - Tech Solutions</p>
+                                <p class="text-sm text-gray-600">O agente da sede principal não responde há 2 horas</p>
+                                <p class="text-xs text-gray-500">Detectado em: 14:30 - 15/12/2023</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <div class="mt-6 flex space-x-3">
+                    <button class="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors" data-event="click:acknowledgeAllAlerts">
+                        Marcar como Lidas
+                    </button>
+                    <button class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors" data-event="click:closeAlertModal">
+                        Fechar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: AlertModal -->
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        (function() {
+            'use strict';
+            
+            // Simple modal toggle functionality for demonstration
+            const alertModal = document.getElementById('alertModal');
+            
+            // This would be replaced with proper state management in a real application
+            function toggleModal(modalElement, show) {
+                if (show) {
+                    modalElement.classList.remove('hidden');
+                } else {
+                    modalElement.classList.add('hidden');
+                }
+            }
+
+            // Demo: Auto-update timestamp for real-time feel
+            function updateTimestamps() {
+                // This would be replaced with real WebSocket or polling updates
+                const timestamps = document.querySelectorAll('[data-mock="true"] .text-xs.text-gray-500');
+                // Implementation would update these based on real data
+            }
+
+            // Demo: Simulate real-time updates
+            setInterval(updateTimestamps, 30000); // Update every 30 seconds
+        })();
+    </script>
+</body>
+</html>

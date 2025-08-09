@@ -1,0 +1,39 @@
+{
+  "name": "sci-agent",
+  "version": "2.1.0",
+  "description": "SCI Agent - Sistema de Contagem de Impressão Agent for printer discovery and monitoring",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "install-service": "node dist/install-service.js",
+    "uninstall-service": "node dist/uninstall-service.js"
+  },
+  "keywords": ["printer", "monitoring", "snmp", "usb", "sci"],
+  "author": "SCI Team",
+  "license": "MIT",
+  "dependencies": {
+    "node-snmp": "^1.0.0",
+    "usb": "^2.11.0",
+    "axios": "^1.6.0",
+    "node-schedule": "^2.1.1",
+    "winston": "^3.11.0",
+    "node-windows": "^1.0.0-beta.8",
+    "dotenv": "^16.3.1",
+    "ping": "^0.4.4",
+    "ip-range-check": "^0.2.0",
+    "os": "^0.1.2",
+    "fs-extra": "^11.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.8.0",
+    "@types/node-schedule": "^2.1.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.2.0"
+  },
+  "bin": {
+    "sci-agent": "./dist/index.js"
+  },
+  "preferGlobal": true
+}
